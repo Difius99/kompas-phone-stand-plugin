@@ -28,7 +28,7 @@ namespace Model
             get
             {
                 return Math.Max(
-                    _parameters[ParameterType.GrooveDepth].MinValue,
+                    GetParameter(ParameterType.GrooveDepth).MinValue,
                     GetValue(ParameterType.Height) * MinGrooveDepthRatio);
             }
         }
@@ -38,7 +38,7 @@ namespace Model
             get
             {
                 return Math.Min(
-                    _parameters[ParameterType.GrooveDepth].MaxValue,
+                    GetParameter(ParameterType.GrooveDepth).MaxValue,
                     GetValue(ParameterType.Height) * MaxGrooveDepthRatio);
             }
         }
