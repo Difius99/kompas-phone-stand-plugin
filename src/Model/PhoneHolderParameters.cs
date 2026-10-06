@@ -3,30 +3,14 @@ namespace Model
     using System;
     using System.Collections.Generic;
 
-    /// <summary>
-    /// Параметры держателя телефона и правила их проверки.
-    /// </summary>
     public class PhoneHolderParameters
     {
-        /// <summary>
-        /// Минимальное отношение глубины канавки к высоте держателя.
-        /// </summary>
         public const double MinGrooveDepthRatio = 0.3;
 
-        /// <summary>
-        /// Максимальное отношение глубины канавки к высоте держателя.
-        /// </summary>
         public const double MaxGrooveDepthRatio = 0.7;
 
-        /// <summary>
-        /// Параметры держателя, сгруппированные по типу.
-        /// </summary>
         private readonly Dictionary<ParameterType, Parameter> _parameters;
 
-        /// <summary>
-        /// Инициализирует новый экземпляр класса <see cref="PhoneHolderParameters"/>
-        /// значениями по умолчанию.
-        /// </summary>
         public PhoneHolderParameters()
         {
             _parameters = new Dictionary<ParameterType, Parameter>
@@ -39,9 +23,6 @@ namespace Model
             };
         }
 
-        /// <summary>
-        /// Возвращает минимальную глубину канавки с учетом высоты держателя.
-        /// </summary>
         public double MinGrooveDepth
         {
             get
@@ -52,9 +33,6 @@ namespace Model
             }
         }
 
-        /// <summary>
-        /// Возвращает максимальную глубину канавки с учетом высоты держателя.
-        /// </summary>
         public double MaxGrooveDepth
         {
             get
@@ -65,10 +43,6 @@ namespace Model
             }
         }
 
-        /// <summary>
-        /// Возвращает описание нарушения зависимости глубины канавки
-        /// от высоты держателя или пустую строку, если зависимость соблюдена.
-        /// </summary>
         public string GrooveDepthError
         {
             get
@@ -90,9 +64,6 @@ namespace Model
             }
         }
 
-        /// <summary>
-        /// Возвращает значение, показывающее, допускают ли параметры построение модели.
-        /// </summary>
         public bool IsValid
         {
             get
@@ -101,32 +72,16 @@ namespace Model
             }
         }
 
-        /// <summary>
-        /// Возвращает параметр указанного типа.
-        /// </summary>
-        /// <param name="type">Тип параметра.</param>
-        /// <returns>Параметр с ограничениями и значением.</returns>
         public Parameter GetParameter(ParameterType type)
         {
             return _parameters[type];
         }
 
-        /// <summary>
-        /// Возвращает значение параметра указанного типа.
-        /// </summary>
-        /// <param name="type">Тип параметра.</param>
-        /// <returns>Значение параметра.</returns>
         public double GetValue(ParameterType type)
         {
             return _parameters[type].Value;
         }
 
-        /// <summary>
-        /// Задает значение параметра указанного типа.
-        /// </summary>
-        /// <param name="type">Тип параметра.</param>
-        /// <param name="value">Новое значение.</param>
-        /// <exception cref="ArgumentException">Значение вне допустимого диапазона.</exception>
         public void SetValue(ParameterType type, double value)
         {
             _parameters[type].Value = value;

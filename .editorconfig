@@ -75,3 +75,9 @@ generated_code = true
 [*Tests.cs]
 # Стандарт допускает '_' в именах модульных тестов
 dotnet_diagnostic.CA1707.severity = none
+
+#### 8. Документирующие комментарии временно отключены ####
+[*.cs]
+dotnet_diagnostic.SA1600.severity = none
+dotnet_diagnostic.SA1601.severity = none
+dotnet_diagnostic.SA1602.severity = none

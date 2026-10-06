@@ -3,33 +3,17 @@ namespace Model.Tests
     using System;
     using NUnit.Framework;
 
-    /// <summary>
-    /// Модульные тесты класса <see cref="PhoneHolderParameters"/>.
-    /// </summary>
     [TestFixture]
     public class PhoneHolderParametersTests
     {
-        /// <summary>
-        /// Проверяемый экземпляр параметров.
-        /// </summary>
         private PhoneHolderParameters _parameters;
 
-        /// <summary>
-        /// Создает параметры со значениями по умолчанию перед каждым тестом.
-        /// </summary>
         [SetUp]
         public void SetUp()
         {
             _parameters = new PhoneHolderParameters();
         }
 
-        /// <summary>
-        /// Проверяет значения и ограничения параметров по умолчанию.
-        /// </summary>
-        /// <param name="type">Тип параметра.</param>
-        /// <param name="min">Ожидаемый минимум.</param>
-        /// <param name="max">Ожидаемый максимум.</param>
-        /// <param name="value">Ожидаемое значение по умолчанию.</param>
         [TestCase(ParameterType.Length, 80, 200, 150)]
         [TestCase(ParameterType.Width, 60, 120, 80)]
         [TestCase(ParameterType.Height, 10, 30, 20)]
@@ -51,9 +35,6 @@ namespace Model.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет, что значения по умолчанию допускают построение.
-        /// </summary>
         [Test(Description = "Параметры по умолчанию корректны")]
         public void IsValid_DefaultParameters_ReturnsTrue()
         {
@@ -64,9 +45,6 @@ namespace Model.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет запись допустимого значения.
-        /// </summary>
         [Test(Description = "Позитивный тест SetValue")]
         public void SetValue_CorrectValue_ValueIsSet()
         {
@@ -75,9 +53,6 @@ namespace Model.Tests
             Assert.That(_parameters.GetValue(ParameterType.Length), Is.EqualTo(120));
         }
 
-        /// <summary>
-        /// Проверяет, что значение вне диапазона отклоняется и не записывается.
-        /// </summary>
         [Test(Description = "Негативный тест SetValue")]
         public void SetValue_ValueOutOfRange_ThrowsArgumentException()
         {
@@ -86,12 +61,6 @@ namespace Model.Tests
             Assert.That(_parameters.GetValue(ParameterType.Width), Is.EqualTo(80));
         }
 
-        /// <summary>
-        /// Проверяет пересчет допустимого диапазона глубины канавки от высоты.
-        /// </summary>
-        /// <param name="height">Высота держателя.</param>
-        /// <param name="expectedMin">Ожидаемая минимальная глубина.</param>
-        /// <param name="expectedMax">Ожидаемая максимальная глубина.</param>
         [TestCase(10, 5, 7, TestName = "GrooveDepthRange_MinHeight_LimitedByOwnMin")]
         [TestCase(20, 6, 14, TestName = "GrooveDepthRange_MiddleHeight_DependsOnHeight")]
         [TestCase(30, 9, 15, TestName = "GrooveDepthRange_MaxHeight_LimitedByOwnMax")]
@@ -109,11 +78,6 @@ namespace Model.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет граничные значения зависимости 0,3·H ≤ d ≤ 0,7·H.
-        /// </summary>
-        /// <param name="height">Высота держателя.</param>
-        /// <param name="depth">Глубина канавки.</param>
         [TestCase(20, 6, TestName = "IsValid_DepthEqualsMinRatio_ReturnsTrue")]
         [TestCase(20, 14, TestName = "IsValid_DepthEqualsMaxRatio_ReturnsTrue")]
         public void IsValid_DepthOnDependencyBound_ReturnsTrue(double height, double depth)
@@ -124,9 +88,6 @@ namespace Model.Tests
             Assert.That(_parameters.IsValid, Is.True);
         }
 
-        /// <summary>
-        /// Проверяет сообщение, если канавка слишком мелкая для высоты.
-        /// </summary>
         [Test(Description = "Глубина меньше 0,3·H")]
         public void GrooveDepthError_DepthLessThanMin_SuggestsIncreaseDepth()
         {
@@ -140,9 +101,6 @@ namespace Model.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет сообщение, если канавка слишком глубокая для высоты.
-        /// </summary>
         [Test(Description = "Глубина больше 0,7·H")]
         public void GrooveDepthError_DepthGreaterThanMax_SuggestsDecreaseDepth()
         {
