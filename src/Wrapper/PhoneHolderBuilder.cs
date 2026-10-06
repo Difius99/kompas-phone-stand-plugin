@@ -58,7 +58,7 @@ namespace Wrapper
             _wrapper.OpenKompas();
             _wrapper.CreateDocument();
             BuildBase(length, width, height);
-            BuildGroove(length, height, angle, depth);
+            BuildGrooves(length, height, angle, depth);
         }
 
         /// <summary>
@@ -90,13 +90,41 @@ namespace Wrapper
         }
 
         /// <summary>
-        /// Вырезает наклонную канавку под телефон поперек основания.
+        /// Вырезает две наклонные канавки под телефон поперек основания:
+        /// верхнюю у переднего края и симметричную ей относительно центра
+        /// детали нижнюю у заднего края.
         /// </summary>
         /// <param name="length">Длина основания L.</param>
         /// <param name="height">Высота держателя H.</param>
         /// <param name="angle">Угол наклона α, градусы.</param>
         /// <param name="depth">Глубина канавки d.</param>
-        private void BuildGroove(double length, double height, double angle, double depth)
+        private void BuildGrooves(double length, double height, double angle, double depth)
+        {
+            var sketch = _wrapper.BeginSketch(Obj3dType.o3d_planeXOY);
+            DrawGroove(length, height, angle, depth, 1);
+            DrawGroove(length, height, angle, depth, -1);
+            _wrapper.EndSketch();
+
+            _wrapper.CutThroughAll(sketch);
+        }
+
+        /// <summary>
+        /// Рисует контур канавки в текущем эскизе.
+        /// </summary>
+        /// <param name="length">Длина основания L.</param>
+        /// <param name="height">Высота держателя H.</param>
+        /// <param name="angle">Угол наклона α, градусы.</param>
+        /// <param name="depth">Глубина канавки d.</param>
+        /// <param name="side">
+        /// 1 — канавка в верхней грани, -1 — канавка в нижней грани,
+        /// симметричная верхней относительно центра детали.
+        /// </param>
+        private void DrawGroove(
+            double length,
+            double height,
+            double angle,
+            double depth,
+            int side)
         {
             double radians = angle * Math.PI / 180;
             double halfOpening = GrooveWidth / Math.Sin(radians) / 2;
@@ -107,30 +135,24 @@ namespace Wrapper
             double topY = (height / 2) + GrooveOverlap;
             double topCenterX = bottomCenterX - ((topY - bottomY) / Math.Tan(radians));
 
-            var sketch = _wrapper.BeginSketch(Obj3dType.o3d_planeXOY);
-            _wrapper.DrawLine(
+            double[] xs =
+            {
                 bottomCenterX - halfOpening,
-                bottomY,
                 bottomCenterX + halfOpening,
-                bottomY);
-            _wrapper.DrawLine(
-                bottomCenterX + halfOpening,
-                bottomY,
                 topCenterX + halfOpening,
-                topY);
-            _wrapper.DrawLine(
-                topCenterX + halfOpening,
-                topY,
                 topCenterX - halfOpening,
-                topY);
-            _wrapper.DrawLine(
-                topCenterX - halfOpening,
-                topY,
-                bottomCenterX - halfOpening,
-                bottomY);
-            _wrapper.EndSketch();
+            };
+            double[] ys = { bottomY, bottomY, topY, topY };
 
-            _wrapper.CutThroughAll(sketch);
+            for (int i = 0; i < xs.Length; i++)
+            {
+                int next = (i + 1) % xs.Length;
+                _wrapper.DrawLine(
+                    side * xs[i],
+                    side * ys[i],
+                    side * xs[next],
+                    side * ys[next]);
+            }
         }
     }
 }
