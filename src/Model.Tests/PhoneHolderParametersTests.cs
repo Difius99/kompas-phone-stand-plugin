@@ -1,0 +1,213 @@
+﻿namespace Model.Tests
+{
+    using System;
+    using NUnit.Framework;
+
+    [TestFixture]
+    public class PhoneHolderParametersTests
+    {
+        private PhoneHolderParameters _parameters;
+
+        /// <summary>
+        /// Создаёт новый набор параметров держателя перед каждым тестом.
+        /// </summary>
+        [SetUp]
+        public void SetUp()
+        {
+            _parameters = new PhoneHolderParameters();
+        }
+
+        /// <summary>
+        /// Сверяет границы и начальное значение параметра с техническим заданием.
+        /// </summary>
+        /// <param name="type">Тип параметра держателя.</param>
+        /// <param name="min">Ожидаемая нижняя граница.</param>
+        /// <param name="max">Ожидаемая верхняя граница.</param>
+        /// <param name="value">Ожидаемое начальное значение.</param>
+        [TestCase(ParameterType.Length, 80, 200, 150)]
+        [TestCase(ParameterType.Width, 60, 120, 80)]
+        [TestCase(ParameterType.Height, 10, 30, 20)]
+        [TestCase(ParameterType.Angle, 30, 75, 60)]
+        [TestCase(ParameterType.GrooveDepth, 5, 15, 10)]
+        public void Constructor_Default_ParametersMatchTechnicalTask(
+            ParameterType type,
+            double min,
+            double max,
+            double value)
+        {
+            Parameter parameter = _parameters.GetParameter(type);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parameter.MinValue, Is.EqualTo(min));
+                Assert.That(parameter.MaxValue, Is.EqualTo(max));
+                Assert.That(_parameters.GetValue(type), Is.EqualTo(value));
+            });
+        }
+
+        /// <summary>
+        /// Проверяет допустимость начального набора размеров.
+        /// </summary>
+        [Test(Description = "Параметры по умолчанию корректны")]
+        public void IsValid_DefaultParameters_ReturnsTrue()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.IsValid, Is.True);
+                Assert.That(_parameters.GetError(ParameterType.GrooveDepth), Is.Empty);
+            });
+        }
+
+        /// <summary>
+        /// Проверяет сохранение допустимой длины основания.
+        /// </summary>
+        [Test(Description = "Позитивный тест SetValue")]
+        public void SetValue_CorrectValue_ValueIsSet()
+        {
+            _parameters.SetValue(ParameterType.Length, 120);
+
+            Assert.That(_parameters.GetValue(ParameterType.Length), Is.EqualTo(120));
+        }
+
+        /// <summary>
+        /// Проверяет регистрацию ошибки и сохранение прежней ширины при выходе за границы.
+        /// </summary>
+        [Test(Description = "Негативный тест SetValue: значение вне диапазона")]
+        public void SetValue_ValueOutOfRange_ErrorIsStored()
+        {
+            _parameters.SetValue(ParameterType.Width, 200);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.GetValue(ParameterType.Width), Is.EqualTo(80));
+                Assert.That(_parameters.GetError(ParameterType.Width), Is.Not.Empty);
+                Assert.That(_parameters.IsValid, Is.False);
+            });
+        }
+
+        /// <summary>
+        /// Проверяет сообщение о нечисловом вводе и сохранение прежнего угла.
+        /// </summary>
+        [Test(Description = "Негативный тест SetValue: введено не число")]
+        public void SetValue_NaN_ErrorAsksForNumber()
+        {
+            _parameters.SetValue(ParameterType.Angle, double.NaN);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.GetValue(ParameterType.Angle), Is.EqualTo(60));
+                Assert.That(
+                    _parameters.GetError(ParameterType.Angle),
+                    Is.EqualTo("Введите число."));
+            });
+        }
+
+        /// <summary>
+        /// Проверяет снятие ошибки после исправления длины основания.
+        /// </summary>
+        [Test(Description = "Исправление значения снимает ошибку")]
+        public void SetValue_CorrectValueAfterError_ErrorIsCleared()
+        {
+            _parameters.SetValue(ParameterType.Length, 500);
+            _parameters.SetValue(ParameterType.Length, 100);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.GetError(ParameterType.Length), Is.Empty);
+                Assert.That(_parameters.IsValid, Is.True);
+            });
+        }
+
+        /// <summary>
+        /// Проверяет, что ошибки нескольких параметров сохраняются раздельно.
+        /// </summary>
+        [Test(Description = "Ошибки хранятся по каждому параметру отдельно")]
+        public void SetValue_SeveralIncorrectValues_EachParameterHasError()
+        {
+            _parameters.SetValue(ParameterType.Length, 0);
+            _parameters.SetValue(ParameterType.Width, 0);
+            _parameters.SetValue(ParameterType.Height, 0);
+            _parameters.SetValue(ParameterType.Angle, 0);
+            _parameters.SetValue(ParameterType.GrooveDepth, 0);
+
+            foreach (ParameterType type in Enum.GetValues(typeof(ParameterType)))
+            {
+                Assert.That(_parameters.GetError(type), Is.Not.Empty, type.ToString());
+            }
+        }
+
+        /// <summary>
+        /// Проверяет пересчёт обеих границ глубины при изменении высоты основания.
+        /// </summary>
+        /// <param name="height">Высота основания, мм.</param>
+        /// <param name="expectedMin">Ожидаемая минимальная глубина, мм.</param>
+        /// <param name="expectedMax">Ожидаемая максимальная глубина, мм.</param>
+        [TestCase(10, 5, 7, TestName = "GrooveDepthRange_MinHeight_LimitedByOwnMin")]
+        [TestCase(20, 6, 14, TestName = "GrooveDepthRange_MiddleHeight_DependsOnHeight")]
+        [TestCase(30, 9, 15, TestName = "GrooveDepthRange_MaxHeight_LimitedByOwnMax")]
+        public void GrooveDepthRange_HeightChanged_RangeIsRecalculated(
+            double height,
+            double expectedMin,
+            double expectedMax)
+        {
+            _parameters.SetValue(ParameterType.Height, height);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.MinGrooveDepth, Is.EqualTo(expectedMin).Within(1e-9));
+                Assert.That(_parameters.MaxGrooveDepth, Is.EqualTo(expectedMax).Within(1e-9));
+            });
+        }
+
+        /// <summary>
+        /// Проверяет допустимость глубины на границах диапазона для заданной высоты.
+        /// </summary>
+        /// <param name="height">Высота основания, мм.</param>
+        /// <param name="depth">Глубина канавки, мм.</param>
+        [TestCase(20, 6, TestName = "IsValid_DepthEqualsMinRatio_ReturnsTrue")]
+        [TestCase(20, 14, TestName = "IsValid_DepthEqualsMaxRatio_ReturnsTrue")]
+        public void IsValid_DepthOnDependencyBound_ReturnsTrue(double height, double depth)
+        {
+            _parameters.SetValue(ParameterType.Height, height);
+            _parameters.SetValue(ParameterType.GrooveDepth, depth);
+
+            Assert.That(_parameters.IsValid, Is.True);
+        }
+
+        /// <summary>
+        /// Проверяет подсказку при глубине канавки ниже допустимого минимума.
+        /// </summary>
+        [Test(Description = "Глубина меньше 0,3·H")]
+        public void GetError_DepthLessThanMin_SuggestsIncreaseDepth()
+        {
+            _parameters.SetValue(ParameterType.Height, 30);
+            _parameters.SetValue(ParameterType.GrooveDepth, 8);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.IsValid, Is.False);
+                Assert.That(
+                    _parameters.GetError(ParameterType.GrooveDepth),
+                    Does.Contain("увеличьте d"));
+            });
+        }
+
+        /// <summary>
+        /// Проверяет подсказку при глубине канавки выше допустимого максимума.
+        /// </summary>
+        [Test(Description = "Глубина больше 0,7·H")]
+        public void GetError_DepthGreaterThanMax_SuggestsDecreaseDepth()
+        {
+            _parameters.SetValue(ParameterType.Height, 10);
+            _parameters.SetValue(ParameterType.GrooveDepth, 10);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(_parameters.IsValid, Is.False);
+                Assert.That(
+                    _parameters.GetError(ParameterType.GrooveDepth),
+                    Does.Contain("уменьшите d"));
+            });
+        }
+    }
+}
