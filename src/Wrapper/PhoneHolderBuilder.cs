@@ -6,8 +6,14 @@ namespace Wrapper
 
     public class PhoneHolderBuilder
     {
+        /// <summary>
+        /// Выход профиля канавки за поверхность основания для сквозного выреза, мм.
+        /// </summary>
         private const double GrooveOverlap = 1;
 
+        /// <summary>
+        /// Средства управления документом и геометрическими операциями КОМПАС-3D.
+        /// </summary>
         private readonly KompasWrapper _wrapper = new KompasWrapper();
 
         /// <summary>

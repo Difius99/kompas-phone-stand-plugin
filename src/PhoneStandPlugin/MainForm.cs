@@ -12,10 +12,19 @@ namespace PhoneStandPlugin
 
     public partial class MainForm : Form
     {
+        /// <summary>
+        /// Значения и состояние проверки параметров, отображаемых на форме.
+        /// </summary>
         private readonly PhoneHolderParameters _parameters = new PhoneHolderParameters();
 
+        /// <summary>
+        /// Построитель детали по параметрам, введённым на форме.
+        /// </summary>
         private readonly PhoneHolderBuilder _builder = new PhoneHolderBuilder();
 
+        /// <summary>
+        /// Поля ввода и их подписи для каждого типа параметра.
+        /// </summary>
         private readonly Dictionary<ParameterType, (TextBox Input, Label Caption)> _parameterControls;
 
         /// <summary>

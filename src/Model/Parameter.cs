@@ -4,6 +4,9 @@ namespace Model
 
     public class Parameter
     {
+        /// <summary>
+        /// Текущее значение параметра в допустимом диапазоне.
+        /// </summary>
         private double _value;
 
         /// <summary>

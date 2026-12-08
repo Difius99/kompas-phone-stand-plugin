@@ -5,18 +5,39 @@ namespace Model
 
     public class PhoneHolderParameters
     {
+        /// <summary>
+        /// Минимальная глубина канавки как доля высоты основания.
+        /// </summary>
         public const double MinGrooveDepthRatio = 0.3;
 
+        /// <summary>
+        /// Максимальная глубина канавки как доля высоты основания.
+        /// </summary>
         public const double MaxGrooveDepthRatio = 0.7;
 
+        /// <summary>
+        /// Радиус скругления углов основания, мм.
+        /// </summary>
         public const double CornerRadius = 10;
 
+        /// <summary>
+        /// Ширина канавки для телефона, мм.
+        /// </summary>
         public const double GrooveWidth = 10;
 
+        /// <summary>
+        /// Толщина передней стенки у дна канавки, мм.
+        /// </summary>
         public const double FrontWallThickness = 10;
 
+        /// <summary>
+        /// Параметры держателя и их допустимые диапазоны по типам.
+        /// </summary>
         private readonly Dictionary<ParameterType, Parameter> _parameters;
 
+        /// <summary>
+        /// Сообщения об ошибках ввода по типам параметров.
+        /// </summary>
         private readonly Dictionary<ParameterType, string> _errors =
             new Dictionary<ParameterType, string>();
 

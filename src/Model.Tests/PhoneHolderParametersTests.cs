@@ -6,6 +6,9 @@
     [TestFixture]
     public class PhoneHolderParametersTests
     {
+        /// <summary>
+        /// Набор параметров, создаваемый заново перед каждым тестом.
+        /// </summary>
         private PhoneHolderParameters _parameters;
 
         /// <summary>

@@ -7,16 +7,34 @@ namespace Wrapper
 
     public class KompasWrapper
     {
+        /// <summary>
+        /// Идентификатор COM-приложения КОМПАС-3D для подключения через API 5.
+        /// </summary>
         private const string KompasProgId = "KOMPAS.Application.5";
 
+        /// <summary>
+        /// Код основной линии для отрезков и дуг эскиза.
+        /// </summary>
         private const int MainLineStyle = 1;
 
+        /// <summary>
+        /// COM-ссылка на приложение КОМПАС-3D.
+        /// </summary>
         private KompasObject _kompas;
 
+        /// <summary>
+        /// Основная часть документа детали, в которой создаются операции.
+        /// </summary>
         private ksPart _part;
 
+        /// <summary>
+        /// Определение эскиза, открытого для редактирования.
+        /// </summary>
         private ksSketchDefinition _sketchDefinition;
 
+        /// <summary>
+        /// Двумерный документ для построения геометрии текущего эскиза.
+        /// </summary>
         private ksDocument2D _sketchDocument;
 
         /// <summary>

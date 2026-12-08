@@ -2,6 +2,9 @@ namespace PhoneStandPlugin
 {
     partial class MainForm
     {
+        /// <summary>
+        /// Контейнер компонентов, освобождаемых при закрытии формы.
+        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
@@ -236,24 +239,81 @@ namespace PhoneStandPlugin
 
         }
 
+        /// <summary>
+        /// Подпись поля длины основания.
+        /// </summary>
         private System.Windows.Forms.Label lengthLabel;
+        /// <summary>
+        /// Подпись поля ширины основания.
+        /// </summary>
         private System.Windows.Forms.Label widthLabel;
+        /// <summary>
+        /// Подпись поля высоты основания.
+        /// </summary>
         private System.Windows.Forms.Label heightLabel;
+        /// <summary>
+        /// Подпись поля угла наклона канавки.
+        /// </summary>
         private System.Windows.Forms.Label angleLabel;
+        /// <summary>
+        /// Подпись поля глубины канавки.
+        /// </summary>
         private System.Windows.Forms.Label depthLabel;
+        /// <summary>
+        /// Поле ввода длины основания.
+        /// </summary>
         private System.Windows.Forms.TextBox lengthTextBox;
+        /// <summary>
+        /// Поле ввода ширины основания.
+        /// </summary>
         private System.Windows.Forms.TextBox widthTextBox;
+        /// <summary>
+        /// Поле ввода высоты основания.
+        /// </summary>
         private System.Windows.Forms.TextBox heightTextBox;
+        /// <summary>
+        /// Поле ввода угла наклона канавки.
+        /// </summary>
         private System.Windows.Forms.TextBox angleTextBox;
+        /// <summary>
+        /// Поле ввода глубины канавки.
+        /// </summary>
         private System.Windows.Forms.TextBox depthTextBox;
+        /// <summary>
+        /// Обозначение допустимого диапазона длины основания.
+        /// </summary>
         private System.Windows.Forms.Label lengthRangeLabel;
+        /// <summary>
+        /// Обозначение допустимого диапазона ширины основания.
+        /// </summary>
         private System.Windows.Forms.Label widthRangeLabel;
+        /// <summary>
+        /// Обозначение допустимого диапазона высоты основания.
+        /// </summary>
         private System.Windows.Forms.Label heightRangeLabel;
+        /// <summary>
+        /// Обозначение допустимого диапазона угла наклона канавки.
+        /// </summary>
         private System.Windows.Forms.Label angleRangeLabel;
+        /// <summary>
+        /// Обозначение допустимого диапазона глубины канавки.
+        /// </summary>
         private System.Windows.Forms.Label depthRangeLabel;
+        /// <summary>
+        /// Кнопка построения держателя в КОМПАС-3D.
+        /// </summary>
         private System.Windows.Forms.Button buildButton;
+        /// <summary>
+        /// Строка состояния формы.
+        /// </summary>
         private System.Windows.Forms.StatusStrip statusStrip;
+        /// <summary>
+        /// Сообщение о результате построения или об ошибках ввода.
+        /// </summary>
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
+        /// <summary>
+        /// Всплывающие подсказки с описаниями ошибок ввода.
+        /// </summary>
         private System.Windows.Forms.ToolTip toolTip;
     }
 }
