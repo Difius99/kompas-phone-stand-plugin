@@ -3,6 +3,10 @@
     using System;
     using NUnit.Framework;
 
+    /// <summary>
+    /// Проверяет начальные размеры подставки, допустимые диапазоны и
+    /// сообщения об ошибках.
+    /// </summary>
     [TestFixture]
     public class PhoneHolderParametersTests
     {
@@ -21,7 +25,8 @@
         }
 
         /// <summary>
-        /// Сверяет границы и начальное значение параметра с техническим заданием.
+        /// Сверяет границы и начальное значение параметра с техническим
+        /// заданием.
         /// </summary>
         /// <param name="type">Тип параметра держателя.</param>
         /// <param name="min">Ожидаемая нижняя граница.</param>
@@ -73,7 +78,8 @@
         }
 
         /// <summary>
-        /// Проверяет регистрацию ошибки и сохранение прежней ширины при выходе за границы.
+        /// Проверяет регистрацию ошибки и сохранение прежней ширины при
+        /// выходе за границы.
         /// </summary>
         [Test(Description = "Негативный тест SetValue: значение вне диапазона")]
         public void SetValue_ValueOutOfRange_ErrorIsStored()
@@ -89,7 +95,8 @@
         }
 
         /// <summary>
-        /// Проверяет сообщение о нечисловом вводе и сохранение прежнего угла.
+        /// Проверяет сообщение о нечисловом вводе и сохранение прежнего
+        /// угла.
         /// </summary>
         [Test(Description = "Негативный тест SetValue: введено не число")]
         public void SetValue_NaN_ErrorAsksForNumber()
@@ -122,7 +129,8 @@
         }
 
         /// <summary>
-        /// Проверяет, что ошибки нескольких параметров сохраняются раздельно.
+        /// Проверяет, что ошибки нескольких параметров сохраняются
+        /// раздельно.
         /// </summary>
         [Test(Description = "Ошибки хранятся по каждому параметру отдельно")]
         public void SetValue_SeveralIncorrectValues_EachParameterHasError()
@@ -140,11 +148,16 @@
         }
 
         /// <summary>
-        /// Проверяет пересчёт обеих границ глубины при изменении высоты основания.
+        /// Проверяет пересчёт обеих границ глубины при изменении высоты
+        /// основания.
         /// </summary>
         /// <param name="height">Высота основания, мм.</param>
-        /// <param name="expectedMin">Ожидаемая минимальная глубина, мм.</param>
-        /// <param name="expectedMax">Ожидаемая максимальная глубина, мм.</param>
+        /// <param name="expectedMin">
+        /// Ожидаемая минимальная глубина, мм.
+        /// </param>
+        /// <param name="expectedMax">
+        /// Ожидаемая максимальная глубина, мм.
+        /// </param>
         [TestCase(10, 5, 7, TestName = "GrooveDepthRange_MinHeight_LimitedByOwnMin")]
         [TestCase(20, 6, 14, TestName = "GrooveDepthRange_MiddleHeight_DependsOnHeight")]
         [TestCase(30, 9, 15, TestName = "GrooveDepthRange_MaxHeight_LimitedByOwnMax")]
@@ -163,7 +176,8 @@
         }
 
         /// <summary>
-        /// Проверяет допустимость глубины на границах диапазона для заданной высоты.
+        /// Проверяет допустимость глубины на границах диапазона для
+        /// заданной высоты.
         /// </summary>
         /// <param name="height">Высота основания, мм.</param>
         /// <param name="depth">Глубина канавки, мм.</param>
@@ -178,7 +192,8 @@
         }
 
         /// <summary>
-        /// Проверяет подсказку при глубине канавки ниже допустимого минимума.
+        /// Проверяет подсказку при глубине канавки ниже допустимого
+        /// минимума.
         /// </summary>
         [Test(Description = "Глубина меньше 0,3·H")]
         public void GetError_DepthLessThanMin_SuggestsIncreaseDepth()
@@ -196,7 +211,8 @@
         }
 
         /// <summary>
-        /// Проверяет подсказку при глубине канавки выше допустимого максимума.
+        /// Проверяет подсказку при глубине канавки выше допустимого
+        /// максимума.
         /// </summary>
         [Test(Description = "Глубина больше 0,7·H")]
         public void GetError_DepthGreaterThanMax_SuggestsDecreaseDepth()

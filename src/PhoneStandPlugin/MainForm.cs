@@ -10,10 +10,15 @@ namespace PhoneStandPlugin
     using Model;
     using Wrapper;
 
+    /// <summary>
+    /// Принимает размеры подставки, показывает ошибки ввода и запускает
+    /// построение модели.
+    /// </summary>
     public partial class MainForm : Form
     {
         /// <summary>
-        /// Значения и состояние проверки параметров, отображаемых на форме.
+        /// Значения и состояние проверки параметров, отображаемых на
+        /// форме.
         /// </summary>
         private readonly PhoneHolderParameters _parameters = new PhoneHolderParameters();
 
@@ -28,7 +33,8 @@ namespace PhoneStandPlugin
         private readonly Dictionary<ParameterType, (TextBox Input, Label Caption)> _parameterControls;
 
         /// <summary>
-        /// Создаёт форму и заполняет поля начальными значениями параметров держателя.
+        /// Создаёт форму и заполняет поля начальными значениями параметров
+        /// держателя.
         /// </summary>
         public MainForm()
         {
@@ -51,10 +57,13 @@ namespace PhoneStandPlugin
         }
 
         /// <summary>
-        /// Разбирает число с точкой или запятой в качестве десятичного разделителя.
+        /// Разбирает число с точкой или запятой в качестве десятичного
+        /// разделителя.
         /// </summary>
         /// <param name="text">Текст из поля ввода.</param>
-        /// <param name="value">Распознанное число или ноль при ошибке разбора.</param>
+        /// <param name="value">
+        /// Распознанное число или ноль при ошибке разбора.
+        /// </param>
         /// <returns>Истина, если удалось прочитать число.</returns>
         private static bool TryParse(string text, out double value)
         {
@@ -66,7 +75,8 @@ namespace PhoneStandPlugin
         }
 
         /// <summary>
-        /// Передаёт введённое значение в модель и обновляет сведения об ошибках на форме.
+        /// Передаёт введённое значение в модель и обновляет сведения об
+        /// ошибках на форме.
         /// </summary>
         /// <param name="sender">Элемент формы, вызвавший событие.</param>
         /// <param name="e">Данные события.</param>
@@ -87,7 +97,8 @@ namespace PhoneStandPlugin
         }
 
         /// <summary>
-        /// Запускает построение держателя и сообщает пользователю результат.
+        /// Запускает построение держателя и сообщает пользователю
+        /// результат.
         /// </summary>
         /// <param name="sender">Элемент формы, вызвавший событие.</param>
         /// <param name="e">Данные события.</param>
@@ -115,7 +126,8 @@ namespace PhoneStandPlugin
         }
 
         /// <summary>
-        /// Обновляет подсветку полей, подсказки, пределы глубины и доступность кнопки
+        /// Обновляет подсветку полей, подсказки, пределы глубины и
+        /// доступность кнопки
         /// построения.
         /// </summary>
         private void UpdateValidationState()

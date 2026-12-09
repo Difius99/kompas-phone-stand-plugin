@@ -10,7 +10,9 @@ namespace PhoneStandPlugin
         /// <summary>
         /// Освобождает ресурсы формы и её компонентов.
         /// </summary>
-        /// <param name="disposing">Истина, если требуется освободить управляемые ресурсы.</param>
+        /// <param name="disposing">
+        /// Истина, если требуется освободить управляемые ресурсы.
+        /// </param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -21,7 +23,8 @@ namespace PhoneStandPlugin
         }
 
         /// <summary>
-        /// Создаёт элементы формы, задаёт их свойства и подключает обработчики событий.
+        /// Создаёт элементы формы, задаёт их свойства и подключает
+        /// обработчики событий.
         /// </summary>
         private void InitializeComponent()
         {

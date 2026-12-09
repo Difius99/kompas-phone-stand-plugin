@@ -4,22 +4,31 @@ namespace Wrapper
     using Kompas6Constants3D;
     using Model;
 
+    /// <summary>
+    /// Строит в КОМПАС-3D основание подставки и вырезает в нём пазы по
+    /// заданным размерам.
+    /// </summary>
     public class PhoneHolderBuilder
     {
         /// <summary>
-        /// Выход профиля канавки за поверхность основания для сквозного выреза, мм.
+        /// Выход профиля канавки за поверхность основания для сквозного
+        /// выреза, мм.
         /// </summary>
         private const double GrooveOverlap = 1;
 
         /// <summary>
-        /// Средства управления документом и геометрическими операциями КОМПАС-3D.
+        /// Средства управления документом и геометрическими операциями
+        /// КОМПАС-3D.
         /// </summary>
         private readonly KompasWrapper _wrapper = new KompasWrapper();
 
         /// <summary>
-        /// Создаёт в КОМПАС-3D деталь держателя с основанием и двумя канавками.
+        /// Создаёт в КОМПАС-3D деталь держателя с основанием и двумя
+        /// канавками.
         /// </summary>
-        /// <param name="parameters">Размеры и угол наклона канавки держателя.</param>
+        /// <param name="parameters">
+        /// Размеры и угол наклона канавки держателя.
+        /// </param>
         public void Build(PhoneHolderParameters parameters)
         {
             double length = parameters.GetValue(ParameterType.Length);
@@ -80,13 +89,16 @@ namespace Wrapper
         }
 
         /// <summary>
-        /// Строит замкнутый профиль одной канавки на выбранной стороне основания.
+        /// Строит замкнутый профиль одной канавки на выбранной стороне
+        /// основания.
         /// </summary>
         /// <param name="length">Длина основания, мм.</param>
         /// <param name="height">Высота основания, мм.</param>
         /// <param name="angle">Угол наклона канавки, градусы.</param>
         /// <param name="depth">Глубина канавки, мм.</param>
-        /// <param name="side">Сторона профиля: 1 для верхней канавки, −1 для нижней.</param>
+        /// <param name="side">
+        /// Сторона профиля: 1 для верхней канавки, −1 для нижней.
+        /// </param>
         private void DrawGroove(
             double length,
             double height,

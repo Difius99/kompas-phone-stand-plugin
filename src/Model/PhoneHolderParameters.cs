@@ -3,6 +3,10 @@ namespace Model
     using System;
     using System.Collections.Generic;
 
+    /// <summary>
+    /// Хранит размеры подставки и проверяет их допустимость с учётом
+    /// зависимости глубины паза от высоты основания.
+    /// </summary>
     public class PhoneHolderParameters
     {
         /// <summary>
@@ -42,7 +46,8 @@ namespace Model
             new Dictionary<ParameterType, string>();
 
         /// <summary>
-        /// Задаёт диапазоны и начальные значения пяти параметров держателя.
+        /// Задаёт диапазоны и начальные значения пяти параметров
+        /// держателя.
         /// </summary>
         public PhoneHolderParameters()
         {
@@ -56,6 +61,10 @@ namespace Model
             };
         }
 
+        /// <summary>
+        /// Минимальная допустимая глубина паза при текущей высоте
+        /// основания.
+        /// </summary>
         public double MinGrooveDepth
         {
             get
@@ -66,6 +75,10 @@ namespace Model
             }
         }
 
+        /// <summary>
+        /// Максимальная допустимая глубина паза при текущей высоте
+        /// основания.
+        /// </summary>
         public double MaxGrooveDepth
         {
             get
@@ -76,6 +89,9 @@ namespace Model
             }
         }
 
+        /// <summary>
+        /// Показывает, удовлетворяют ли все параметры ограничениям модели.
+        /// </summary>
         public bool IsValid
         {
             get
@@ -96,7 +112,9 @@ namespace Model
         /// Находит параметр держателя по его типу.
         /// </summary>
         /// <param name="type">Тип параметра держателя.</param>
-        /// <returns>Объект с границами и текущим значением параметра.</returns>
+        /// <returns>
+        /// Объект с границами и текущим значением параметра.
+        /// </returns>
         public Parameter GetParameter(ParameterType type)
         {
             return _parameters[type];
@@ -113,7 +131,8 @@ namespace Model
         }
 
         /// <summary>
-        /// Присваивает значение и снимает прежнюю ошибку ввода либо сохраняет сообщение об
+        /// Присваивает значение и снимает прежнюю ошибку ввода либо
+        /// сохраняет сообщение об
         /// ошибке.
         /// </summary>
         /// <param name="type">Тип параметра держателя.</param>
@@ -132,10 +151,13 @@ namespace Model
         }
 
         /// <summary>
-        /// Проверяет ввод параметра и учитывает зависимость глубины канавки от высоты.
+        /// Проверяет ввод параметра и учитывает зависимость глубины
+        /// канавки от высоты.
         /// </summary>
         /// <param name="type">Тип параметра держателя.</param>
-        /// <returns>Сообщение об ошибке или пустая строка, если значение допустимо.</returns>
+        /// <returns>
+        /// Сообщение об ошибке или пустая строка, если значение допустимо.
+        /// </returns>
         public string GetError(ParameterType type)
         {
             if (_errors.TryGetValue(type, out string error))
@@ -149,9 +171,13 @@ namespace Model
         }
 
         /// <summary>
-        /// Сопоставляет глубину канавки с пределами для текущей высоты основания.
+        /// Сопоставляет глубину канавки с пределами для текущей высоты
+        /// основания.
         /// </summary>
-        /// <returns>Подсказка по исправлению размеров или пустая строка, если размеры совместимы.</returns>
+        /// <returns>
+        /// Подсказка по исправлению размеров или пустая строка, если
+        /// размеры совместимы.
+        /// </returns>
         private string GetGrooveDepthDependencyError()
         {
             double depth = GetValue(ParameterType.GrooveDepth);

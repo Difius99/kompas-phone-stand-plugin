@@ -5,10 +5,15 @@ namespace Wrapper
     using Kompas6API5;
     using Kompas6Constants3D;
 
+    /// <summary>
+    /// Управляет подключением к КОМПАС-3D и выполняет операции с
+    /// документом детали и эскизами.
+    /// </summary>
     public class KompasWrapper
     {
         /// <summary>
-        /// Идентификатор COM-приложения КОМПАС-3D для подключения через API 5.
+        /// Идентификатор COM-приложения КОМПАС-3D для подключения через
+        /// API 5.
         /// </summary>
         private const string KompasProgId = "KOMPAS.Application.5";
 
@@ -38,7 +43,8 @@ namespace Wrapper
         private ksDocument2D _sketchDocument;
 
         /// <summary>
-        /// Подключается к работающему КОМПАС-3D или запускает его и активирует API.
+        /// Подключается к работающему КОМПАС-3D или запускает его и
+        /// активирует API.
         /// </summary>
         public void OpenKompas()
         {
@@ -65,7 +71,8 @@ namespace Wrapper
         }
 
         /// <summary>
-        /// Создаёт документ детали и выбирает его основную часть для построения.
+        /// Создаёт документ детали и выбирает его основную часть для
+        /// построения.
         /// </summary>
         public void CreateDocument()
         {
@@ -75,10 +82,13 @@ namespace Wrapper
         }
 
         /// <summary>
-        /// Создаёт эскиз на базовой плоскости детали и открывает его для редактирования.
+        /// Создаёт эскиз на базовой плоскости детали и открывает его для
+        /// редактирования.
         /// </summary>
         /// <param name="plane">Базовая плоскость детали.</param>
-        /// <returns>Созданный эскиз для последующих операций с деталью.</returns>
+        /// <returns>
+        /// Созданный эскиз для последующих операций с деталью.
+        /// </returns>
         public ksEntity BeginSketch(Obj3dType plane)
         {
             ksEntity sketch = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_sketch);
@@ -177,7 +187,9 @@ namespace Wrapper
         /// <summary>
         /// Проверяет доступность приложения через сохранённую COM-ссылку.
         /// </summary>
-        /// <returns>Истина, если КОМПАС-3D отвечает на обращение.</returns>
+        /// <returns>
+        /// Истина, если КОМПАС-3D отвечает на обращение.
+        /// </returns>
         private bool IsKompasAlive()
         {
             if (_kompas == null)

@@ -3,12 +3,17 @@ namespace Model.Tests
     using System;
     using NUnit.Framework;
 
-        /// <summary>
-        /// Проверяет, что конструктор сохраняет границы и начальное значение.
-        /// </summary>
+    /// <summary>
+    /// Проверяет создание числового параметра и изменение его значения на
+    /// границах диапазона и за их пределами.
+    /// </summary>
     [TestFixture]
     public class ParameterTests
     {
+        /// <summary>
+        /// Проверяет, что конструктор сохраняет границы и начальное
+        /// значение.
+        /// </summary>
         [Test(Description = "Позитивный тест конструктора")]
         public void Constructor_CorrectArguments_SetsProperties()
         {
@@ -32,7 +37,8 @@ namespace Model.Tests
         }
 
         /// <summary>
-        /// Проверяет отказ конструктора при начальном значении вне диапазона.
+        /// Проверяет отказ конструктора при начальном значении вне
+        /// диапазона.
         /// </summary>
         [Test(Description = "Негативный тест конструктора: значение вне диапазона")]
         public void Constructor_ValueOutOfRange_ThrowsArgumentException()
@@ -41,7 +47,8 @@ namespace Model.Tests
         }
 
         /// <summary>
-        /// Проверяет присваивание значения внутри диапазона и на его границах.
+        /// Проверяет присваивание значения внутри диапазона и на его
+        /// границах.
         /// </summary>
         /// <param name="value">Задаваемое значение.</param>
         [TestCase(10, TestName = "Value_SetMinValue_ValueIsSet")]
@@ -57,7 +64,8 @@ namespace Model.Tests
         }
 
         /// <summary>
-        /// Проверяет исключение и сохранение прежнего значения при недопустимом вводе.
+        /// Проверяет исключение и сохранение прежнего значения при
+        /// недопустимом вводе.
         /// </summary>
         /// <param name="value">Задаваемое значение.</param>
         [TestCase(9.99, TestName = "Value_SetValueLessThanMin_ThrowsArgumentException")]

@@ -2,6 +2,10 @@ namespace Model
 {
     using System;
 
+    /// <summary>
+    /// Хранит числовое значение параметра и проверяет его при
+    /// присваивании.
+    /// </summary>
     public class Parameter
     {
         /// <summary>
@@ -28,10 +32,19 @@ namespace Model
             Value = value;
         }
 
+        /// <summary>
+        /// Нижняя граница допустимого диапазона включительно.
+        /// </summary>
         public double MinValue { get; }
 
+        /// <summary>
+        /// Верхняя граница допустимого диапазона включительно.
+        /// </summary>
         public double MaxValue { get; }
 
+        /// <summary>
+        /// Текущее значение параметра в пределах заданного диапазона.
+        /// </summary>
         public double Value
         {
             get
