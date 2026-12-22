@@ -44,10 +44,19 @@ namespace PhoneStandPlugin
             this.heightRangeLabel = new System.Windows.Forms.Label();
             this.angleRangeLabel = new System.Windows.Forms.Label();
             this.depthRangeLabel = new System.Windows.Forms.Label();
+            this.grooveWidthLabel = new System.Windows.Forms.Label();
+            this.grooveWidthTextBox = new System.Windows.Forms.TextBox();
+            this.grooveWidthRangeLabel = new System.Windows.Forms.Label();
+            this.radiusLabel = new System.Windows.Forms.Label();
+            this.radiusTextBox = new System.Windows.Forms.TextBox();
+            this.radiusRangeLabel = new System.Windows.Forms.Label();
+            this.filletCheckBox = new System.Windows.Forms.CheckBox();
             this.buildButton = new System.Windows.Forms.Button();
             this.statusStrip = new System.Windows.Forms.StatusStrip();
-            this.statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.statusLabel =
+                new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolTip =
+                new System.Windows.Forms.ToolTip(this.components);
             this.statusStrip.SuspendLayout();
             this.SuspendLayout();
             //
@@ -98,48 +107,58 @@ namespace PhoneStandPlugin
             //
             // lengthTextBox
             //
-            this.lengthTextBox.Location = new System.Drawing.Point(180, 27);
+            this.lengthTextBox.Location =
+                new System.Drawing.Point(225, 27);
             this.lengthTextBox.Name = "lengthTextBox";
             this.lengthTextBox.Size = new System.Drawing.Size(100, 20);
             this.lengthTextBox.TabIndex = 1;
-            this.lengthTextBox.TextChanged += new System.EventHandler(this.ParameterTextBox_TextChanged);
+            this.lengthTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
             //
             // widthTextBox
             //
-            this.widthTextBox.Location = new System.Drawing.Point(180, 59);
+            this.widthTextBox.Location = new System.Drawing.Point(225, 59);
             this.widthTextBox.Name = "widthTextBox";
             this.widthTextBox.Size = new System.Drawing.Size(100, 20);
             this.widthTextBox.TabIndex = 3;
-            this.widthTextBox.TextChanged += new System.EventHandler(this.ParameterTextBox_TextChanged);
+            this.widthTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
             //
             // heightTextBox
             //
-            this.heightTextBox.Location = new System.Drawing.Point(180, 91);
+            this.heightTextBox.Location =
+                new System.Drawing.Point(225, 91);
             this.heightTextBox.Name = "heightTextBox";
             this.heightTextBox.Size = new System.Drawing.Size(100, 20);
             this.heightTextBox.TabIndex = 5;
-            this.heightTextBox.TextChanged += new System.EventHandler(this.ParameterTextBox_TextChanged);
+            this.heightTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
             //
             // angleTextBox
             //
-            this.angleTextBox.Location = new System.Drawing.Point(180, 123);
+            this.angleTextBox.Location =
+                new System.Drawing.Point(225, 123);
             this.angleTextBox.Name = "angleTextBox";
             this.angleTextBox.Size = new System.Drawing.Size(100, 20);
             this.angleTextBox.TabIndex = 7;
-            this.angleTextBox.TextChanged += new System.EventHandler(this.ParameterTextBox_TextChanged);
+            this.angleTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
             //
             // depthTextBox
             //
-            this.depthTextBox.Location = new System.Drawing.Point(180, 155);
+            this.depthTextBox.Location =
+                new System.Drawing.Point(225, 155);
             this.depthTextBox.Name = "depthTextBox";
             this.depthTextBox.Size = new System.Drawing.Size(100, 20);
             this.depthTextBox.TabIndex = 9;
-            this.depthTextBox.TextChanged += new System.EventHandler(this.ParameterTextBox_TextChanged);
+            this.depthTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
             //
             // lengthRangeLabel
             //
             this.lengthRangeLabel.AutoSize = true;
-            this.lengthRangeLabel.Location = new System.Drawing.Point(288, 30);
+            this.lengthRangeLabel.Location =
+                new System.Drawing.Point(349, 30);
             this.lengthRangeLabel.Name = "lengthRangeLabel";
             this.lengthRangeLabel.Size = new System.Drawing.Size(70, 13);
             this.lengthRangeLabel.TabIndex = 10;
@@ -148,7 +167,8 @@ namespace PhoneStandPlugin
             // widthRangeLabel
             //
             this.widthRangeLabel.AutoSize = true;
-            this.widthRangeLabel.Location = new System.Drawing.Point(288, 62);
+            this.widthRangeLabel.Location =
+                new System.Drawing.Point(349, 62);
             this.widthRangeLabel.Name = "widthRangeLabel";
             this.widthRangeLabel.Size = new System.Drawing.Size(70, 13);
             this.widthRangeLabel.TabIndex = 11;
@@ -157,7 +177,8 @@ namespace PhoneStandPlugin
             // heightRangeLabel
             //
             this.heightRangeLabel.AutoSize = true;
-            this.heightRangeLabel.Location = new System.Drawing.Point(288, 94);
+            this.heightRangeLabel.Location =
+                new System.Drawing.Point(349, 94);
             this.heightRangeLabel.Name = "heightRangeLabel";
             this.heightRangeLabel.Size = new System.Drawing.Size(64, 13);
             this.heightRangeLabel.TabIndex = 12;
@@ -166,7 +187,8 @@ namespace PhoneStandPlugin
             // angleRangeLabel
             //
             this.angleRangeLabel.AutoSize = true;
-            this.angleRangeLabel.Location = new System.Drawing.Point(288, 126);
+            this.angleRangeLabel.Location =
+                new System.Drawing.Point(349, 126);
             this.angleRangeLabel.Name = "angleRangeLabel";
             this.angleRangeLabel.Size = new System.Drawing.Size(52, 13);
             this.angleRangeLabel.TabIndex = 13;
@@ -175,45 +197,124 @@ namespace PhoneStandPlugin
             // depthRangeLabel
             //
             this.depthRangeLabel.AutoSize = true;
-            this.depthRangeLabel.Location = new System.Drawing.Point(288, 158);
+            this.depthRangeLabel.Location =
+                new System.Drawing.Point(349, 158);
             this.depthRangeLabel.Name = "depthRangeLabel";
             this.depthRangeLabel.Size = new System.Drawing.Size(58, 13);
             this.depthRangeLabel.TabIndex = 14;
             this.depthRangeLabel.Text = "мм (5–15)";
             //
+            // grooveWidthLabel
+            //
+            this.grooveWidthLabel.AutoSize = true;
+            this.grooveWidthLabel.Location = new System.Drawing.Point(20, 190);
+            this.grooveWidthLabel.Name = "grooveWidthLabel";
+            this.grooveWidthLabel.Size = new System.Drawing.Size(108, 13);
+            this.grooveWidthLabel.TabIndex = 15;
+            this.grooveWidthLabel.Text = "Ширина канавки (g)";
+            //
+            // grooveWidthTextBox
+            //
+            this.grooveWidthTextBox.Location =
+                new System.Drawing.Point(225, 187);
+            this.grooveWidthTextBox.Name = "grooveWidthTextBox";
+            this.grooveWidthTextBox.Size = new System.Drawing.Size(100, 20);
+            this.grooveWidthTextBox.TabIndex = 16;
+            this.grooveWidthTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
+            //
+            // grooveWidthRangeLabel
+            //
+            this.grooveWidthRangeLabel.AutoSize = true;
+            this.grooveWidthRangeLabel.Location =
+                new System.Drawing.Point(349, 190);
+            this.grooveWidthRangeLabel.Name = "grooveWidthRangeLabel";
+            this.grooveWidthRangeLabel.Size = new System.Drawing.Size(58, 13);
+            this.grooveWidthRangeLabel.TabIndex = 15;
+            this.grooveWidthRangeLabel.Text = "мм";
+            //
+            // radiusLabel
+            //
+            this.radiusLabel.AutoSize = true;
+            this.radiusLabel.Location = new System.Drawing.Point(20, 258);
+            this.radiusLabel.Name = "radiusLabel";
+            this.radiusLabel.Size = new System.Drawing.Size(108, 13);
+            this.radiusLabel.TabIndex = 18;
+            this.radiusLabel.Text = "Радиус скругления (R)";
+            //
+            // radiusTextBox
+            //
+            this.radiusTextBox.Location =
+                new System.Drawing.Point(225, 255);
+            this.radiusTextBox.Name = "radiusTextBox";
+            this.radiusTextBox.Size = new System.Drawing.Size(100, 20);
+            this.radiusTextBox.TabIndex = 19;
+            this.radiusTextBox.TextChanged +=
+                new System.EventHandler(this.ParameterTextBox_TextChanged);
+            //
+            // radiusRangeLabel
+            //
+            this.radiusRangeLabel.AutoSize = true;
+            this.radiusRangeLabel.Location =
+                new System.Drawing.Point(349, 258);
+            this.radiusRangeLabel.Name = "radiusRangeLabel";
+            this.radiusRangeLabel.Size = new System.Drawing.Size(58, 13);
+            this.radiusRangeLabel.TabIndex = 18;
+            this.radiusRangeLabel.Text = "мм";
+            //
+            // filletCheckBox
+            //
+            this.filletCheckBox.AutoSize = true;
+            this.filletCheckBox.Location = new System.Drawing.Point(20, 223);
+            this.filletCheckBox.Name = "filletCheckBox";
+            this.filletCheckBox.TabIndex = 17;
+            this.filletCheckBox.Text = "Скруглить верхние и нижние рёбра основания";
+            this.filletCheckBox.CheckedChanged +=
+                new System.EventHandler(this.FilletCheckBox_CheckedChanged);
+            //
             // buildButton
             //
-            this.buildButton.Location = new System.Drawing.Point(116, 195);
+            this.buildButton.Location = new System.Drawing.Point(181, 296);
             this.buildButton.Name = "buildButton";
             this.buildButton.Size = new System.Drawing.Size(157, 33);
-            this.buildButton.TabIndex = 15;
+            this.buildButton.TabIndex = 20;
             this.buildButton.Text = "Построить";
             this.buildButton.UseVisualStyleBackColor = true;
-            this.buildButton.Click += new System.EventHandler(this.BuildButton_Click);
+            this.buildButton.Click +=
+                new System.EventHandler(this.BuildButton_Click);
             //
             // statusStrip
             //
-            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.statusStrip.Items.AddRange(
+                new System.Windows.Forms.ToolStripItem[] {
             this.statusLabel});
-            this.statusStrip.Location = new System.Drawing.Point(0, 249);
+            this.statusStrip.Location = new System.Drawing.Point(0, 350);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(390, 22);
+            this.statusStrip.Size = new System.Drawing.Size(520, 22);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 16;
             //
             // statusLabel
             //
             this.statusLabel.Name = "statusLabel";
-            this.statusLabel.Size = new System.Drawing.Size(375, 17);
+            this.statusLabel.Size = new System.Drawing.Size(505, 17);
             this.statusLabel.Spring = true;
-            this.statusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.statusLabel.TextAlign =
+                System.Drawing.ContentAlignment.MiddleLeft;
             //
             // MainForm
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(390, 271);
+            this.ClientSize = new System.Drawing.Size(520, 372);
             this.Controls.Add(this.statusStrip);
+            this.Controls.Add(this.grooveWidthLabel);
+            this.Controls.Add(this.grooveWidthTextBox);
+            this.Controls.Add(this.grooveWidthRangeLabel);
+            this.Controls.Add(this.radiusLabel);
+            this.Controls.Add(this.radiusTextBox);
+            this.Controls.Add(this.radiusRangeLabel);
+            this.Controls.Add(this.filletCheckBox);
             this.Controls.Add(this.buildButton);
             this.Controls.Add(this.depthRangeLabel);
             this.Controls.Add(this.angleRangeLabel);
@@ -230,10 +331,12 @@ namespace PhoneStandPlugin
             this.Controls.Add(this.heightLabel);
             this.Controls.Add(this.widthLabel);
             this.Controls.Add(this.lengthLabel);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.FormBorderStyle =
+                System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "MainForm";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Держатель телефона";
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
@@ -302,6 +405,41 @@ namespace PhoneStandPlugin
         /// Обозначение допустимого диапазона глубины канавки.
         /// </summary>
         private System.Windows.Forms.Label depthRangeLabel;
+        /// <summary>
+        /// Подпись параметра «Ширина канавки (g)».
+        /// </summary>
+        private System.Windows.Forms.Label grooveWidthLabel;
+
+        /// <summary>
+        /// Поле ввода параметра «Ширина канавки (g)».
+        /// </summary>
+        private System.Windows.Forms.TextBox grooveWidthTextBox;
+
+        /// <summary>
+        /// Диапазон параметра «Ширина канавки (g)».
+        /// </summary>
+        private System.Windows.Forms.Label grooveWidthRangeLabel;
+
+        /// <summary>
+        /// Подпись параметра «Радиус скругления (R)».
+        /// </summary>
+        private System.Windows.Forms.Label radiusLabel;
+
+        /// <summary>
+        /// Поле ввода параметра «Радиус скругления (R)».
+        /// </summary>
+        private System.Windows.Forms.TextBox radiusTextBox;
+
+        /// <summary>
+        /// Диапазон параметра «Радиус скругления (R)».
+        /// </summary>
+        private System.Windows.Forms.Label radiusRangeLabel;
+
+        /// <summary>
+        /// Включение скругления основания.
+        /// </summary>
+        private System.Windows.Forms.CheckBox filletCheckBox;
+
         /// <summary>
         /// Кнопка построения держателя в КОМПАС-3D.
         /// </summary>

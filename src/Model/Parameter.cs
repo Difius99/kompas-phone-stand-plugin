@@ -24,7 +24,8 @@ namespace Model
             if (minValue > maxValue)
             {
                 throw new ArgumentException(
-                    "Минимальное значение не может быть больше максимального.");
+                    "Минимальное значение не может быть больше " +
+                        "максимального.");
             }
 
             MinValue = minValue;
@@ -61,13 +62,15 @@ namespace Model
 
                 if (double.IsInfinity(value))
                 {
-                    throw new ArgumentException("Значение должно быть конечным числом.");
+                    throw new ArgumentException(
+                        "Значение должно быть конечным числом.");
                 }
 
                 if (value < MinValue || value > MaxValue)
                 {
                     throw new ArgumentException(
-                        $"Значение должно быть в диапазоне от {MinValue} до {MaxValue}.");
+                        "Значение должно быть в диапазоне от " +
+                            $"{MinValue} до {MaxValue}.");
                 }
 
                 _value = value;

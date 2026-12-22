@@ -28,6 +28,11 @@ namespace Wrapper
         private KompasObject _kompas;
 
         /// <summary>
+        /// Последний документ, созданный этой обёрткой.
+        /// </summary>
+        private ksDocument3D _document;
+
+        /// <summary>
         /// Основная часть документа детали, в которой создаются операции.
         /// </summary>
         private ksPart _part;
@@ -52,17 +57,21 @@ namespace Wrapper
             {
                 try
                 {
-                    _kompas = (KompasObject)Marshal.GetActiveObject(KompasProgId);
+                    _kompas =
+                        (KompasObject)Marshal.GetActiveObject(
+                            KompasProgId);
                 }
                 catch (COMException)
                 {
                     Type kompasType = Type.GetTypeFromProgID(KompasProgId);
                     if (kompasType == null)
                     {
-                        throw new InvalidOperationException("КОМПАС-3D не установлен.");
+                        throw new InvalidOperationException(
+                            "КОМПАС-3D не установлен.");
                     }
 
-                    _kompas = (KompasObject)Activator.CreateInstance(kompasType);
+                    _kompas =
+                        (KompasObject)Activator.CreateInstance(kompasType);
                 }
             }
 
@@ -77,7 +86,8 @@ namespace Wrapper
         public void CreateDocument()
         {
             ksDocument3D document = (ksDocument3D)_kompas.Document3D();
-            document.Create(false, true);
+            Check(document.Create(false, true), "создание документа");
+            _document = document;
             _part = (ksPart)document.GetPart((short)Part_Type.pTop_Part);
         }
 
@@ -91,10 +101,12 @@ namespace Wrapper
         /// </returns>
         public ksEntity BeginSketch(Obj3dType plane)
         {
-            ksEntity sketch = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_sketch);
+            ksEntity sketch =
+                (ksEntity)_part.NewEntity((short)Obj3dType.o3d_sketch);
             _sketchDefinition = (ksSketchDefinition)sketch.GetDefinition();
-            _sketchDefinition.SetPlane(_part.GetDefaultEntity((short)plane));
-            sketch.Create();
+            _sketchDefinition.SetPlane(
+                _part.GetDefaultEntity((short)plane));
+            Check(sketch.Create(), "создание эскиза");
             _sketchDocument = (ksDocument2D)_sketchDefinition.BeginEdit();
             return sketch;
         }
@@ -104,7 +116,7 @@ namespace Wrapper
         /// </summary>
         public void EndSketch()
         {
-            _sketchDefinition.EndEdit();
+            Check(_sketchDefinition.EndEdit(), "завершение эскиза");
             _sketchDefinition = null;
             _sketchDocument = null;
         }
@@ -160,13 +172,16 @@ namespace Wrapper
         /// <param name="depth">Глубина выдавливания, мм.</param>
         public void ExtrudeSymmetric(ksEntity sketch, double depth)
         {
-            ksEntity extrusion = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_bossExtrusion);
+            ksEntity extrusion =
+                (ksEntity)_part.NewEntity(
+                    (short)Obj3dType.o3d_bossExtrusion);
             ksBossExtrusionDefinition definition =
                 (ksBossExtrusionDefinition)extrusion.GetDefinition();
             definition.directionType = (short)Direction_Type.dtMiddlePlane;
-            definition.SetSideParam(true, (short)End_Type.etBlind, depth, 0, false);
+            definition.SetSideParam(
+                true, (short)End_Type.etBlind, depth, 0, false);
             definition.SetSketch(sketch);
-            extrusion.Create();
+            Check(extrusion.Create(), "выдавливание основания");
         }
 
         /// <summary>
@@ -175,13 +190,90 @@ namespace Wrapper
         /// <param name="sketch">Эскиз с замкнутым профилем.</param>
         public void CutThroughAll(ksEntity sketch)
         {
-            ksEntity cut = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_cutExtrusion);
-            ksCutExtrusionDefinition definition = (ksCutExtrusionDefinition)cut.GetDefinition();
+            ksEntity cut =
+                (ksEntity)_part.NewEntity(
+                    (short)Obj3dType.o3d_cutExtrusion);
+            ksCutExtrusionDefinition definition =
+                (ksCutExtrusionDefinition)cut.GetDefinition();
             definition.directionType = (short)Direction_Type.dtBoth;
-            definition.SetSideParam(true, (short)End_Type.etThroughAll, 0, 0, false);
-            definition.SetSideParam(false, (short)End_Type.etThroughAll, 0, 0, false);
+            definition.SetSideParam(
+                true, (short)End_Type.etThroughAll, 0, 0, false);
+            definition.SetSideParam(
+                false, (short)End_Type.etThroughAll, 0, 0, false);
             definition.SetSketch(sketch);
-            cut.Create();
+            Check(cut.Create(), "вырезание канавок");
+        }
+
+        /// <summary>
+        /// Скругляет оба наружных контура основания до вырезания пазов.
+        /// </summary>
+        /// <param name="height">Высота основания, мм.</param>
+        /// <param name="radius">Радиус скругления, мм.</param>
+        public void FilletBase(double height, double radius)
+        {
+            var fillet = (ksEntity)_part.NewEntity((short)Obj3dType.o3d_fillet);
+            var definition = (ksFilletDefinition)fillet.GetDefinition();
+            definition.radius = radius;
+            definition.tangent = false;
+            var selected = (ksEntityCollection)definition.array();
+            var edges = (ksEntityCollection)_part.EntityCollection((short)Obj3dType.o3d_edge);
+            int count = edges.GetCount();
+            for (int i = 0; i < count; i++)
+            {
+                var edge = (ksEntity)edges.GetByIndex(i);
+                var geometry = (ksEdgeDefinition)edge.GetDefinition();
+                if (geometry != null && !geometry.sketchEdge
+                    && IsRimEdge(geometry, height))
+                {
+                    Check(selected.Add(edge), "выбор ребра основания");
+                }
+            }
+
+            // Каждый контур состоит из четырёх отрезков и четырёх дуг.
+            Check(selected.GetCount() == 16, "поиск двух контуров по восемь рёбер");
+            Check(fillet.Create(), "скругление обоих контуров");
+        }
+
+        /// <summary>
+        /// Закрывает созданную тестовую деталь без обращения к активному окну.
+        /// </summary>
+        internal void CloseTestDocument()
+        {
+            Check(_document.close(), "закрытие тестовой детали");
+            _part = null;
+            _document = null;
+        }
+
+        /// <summary>
+        /// Проверяет, что обе вершины лежат на одной грани Y = ±H/2.
+        /// У вспомогательных элементов вершины могут отсутствовать.
+        /// </summary>
+        /// <param name="edge">Ребро основания.</param>
+        /// <param name="height">Высота основания, мм.</param>
+        /// <returns>Принадлежит ли ребро одному из двух контуров.</returns>
+        private static bool IsRimEdge(ksEdgeDefinition edge, double height)
+        {
+            const double tolerance = 1e-6;
+            var start = (ksVertexDefinition)edge.GetVertex(true);
+            var end = (ksVertexDefinition)edge.GetVertex(false);
+            return start != null && end != null
+                && start.GetPoint(out _, out double y1, out _)
+                && end.GetPoint(out _, out double y2, out _)
+                && Math.Abs(y1 - y2) < tolerance
+                && Math.Abs(Math.Abs(y1) - (height / 2)) < tolerance;
+        }
+
+        /// <summary>
+        /// Преобразует отказ API без исключения в ошибку построения.
+        /// </summary>
+        /// <param name="success">Результат операции КОМПАС.</param>
+        /// <param name="operation">Название операции.</param>
+        private static void Check(bool success, string operation)
+        {
+            if (!success)
+            {
+                throw new InvalidOperationException($"Не выполнено действие «{operation}».");
+            }
         }
 
         /// <summary>
@@ -203,7 +295,9 @@ namespace Wrapper
                 return true;
             }
             catch (Exception exception)
-                when (exception is COMException || exception is InvalidComObjectException)
+                when (
+                    exception is COMException
+                        || exception is InvalidComObjectException)
             {
                 _kompas = null;
                 return false;

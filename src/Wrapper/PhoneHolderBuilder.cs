@@ -1,6 +1,7 @@
 namespace Wrapper
 {
     using System;
+    using System.Diagnostics;
     using Kompas6Constants3D;
     using Model;
 
@@ -31,6 +32,11 @@ namespace Wrapper
         /// </param>
         public void Build(PhoneHolderParameters parameters)
         {
+            if (parameters == null || !parameters.IsValid)
+            {
+                throw new ArgumentException("Проверьте параметры держателя.", nameof(parameters));
+            }
+
             double length = parameters.GetValue(ParameterType.Length);
             double width = parameters.GetValue(ParameterType.Width);
             double height = parameters.GetValue(ParameterType.Height);
@@ -40,7 +46,26 @@ namespace Wrapper
             _wrapper.OpenKompas();
             _wrapper.CreateDocument();
             BuildBase(length, width, height);
-            BuildGrooves(length, height, angle, depth);
+            if (parameters.FilletEnabled)
+            {
+                _wrapper.FilletBase(height, parameters.GetValue(ParameterType.FilletRadius));
+            }
+
+            BuildGrooves(length, height, angle, depth, parameters.GetValue(ParameterType.GrooveWidth));
+        }
+
+        /// <summary>
+        /// Строит и закрывает только что созданную тестовую деталь.
+        /// </summary>
+        /// <param name="parameters">Размеры тестовой детали.</param>
+        /// <returns>Время построения без закрытия документа.</returns>
+        public TimeSpan BuildTestModel(PhoneHolderParameters parameters)
+        {
+            var timer = Stopwatch.StartNew();
+            Build(parameters);
+            timer.Stop();
+            _wrapper.CloseTestDocument();
+            return timer.Elapsed;
         }
 
         /// <summary>
@@ -59,13 +84,17 @@ namespace Wrapper
 
             var sketch = _wrapper.BeginSketch(Obj3dType.o3d_planeXOZ);
             _wrapper.DrawLine(-right, -halfWidth, right, -halfWidth);
-            _wrapper.DrawArc(right, -top, radius, right, -halfWidth, halfLength, -top);
+            _wrapper.DrawArc(
+                right, -top, radius, right, -halfWidth, halfLength, -top);
             _wrapper.DrawLine(halfLength, -top, halfLength, top);
-            _wrapper.DrawArc(right, top, radius, halfLength, top, right, halfWidth);
+            _wrapper.DrawArc(
+                right, top, radius, halfLength, top, right, halfWidth);
             _wrapper.DrawLine(right, halfWidth, -right, halfWidth);
-            _wrapper.DrawArc(-right, top, radius, -right, halfWidth, -halfLength, top);
+            _wrapper.DrawArc(
+                -right, top, radius, -right, halfWidth, -halfLength, top);
             _wrapper.DrawLine(-halfLength, top, -halfLength, -top);
-            _wrapper.DrawArc(-right, -top, radius, -halfLength, -top, -right, -halfWidth);
+            _wrapper.DrawArc(
+                -right, -top, radius, -halfLength, -top, -right, -halfWidth);
             _wrapper.EndSketch();
 
             _wrapper.ExtrudeSymmetric(sketch, height);
@@ -78,11 +107,17 @@ namespace Wrapper
         /// <param name="height">Высота основания, мм.</param>
         /// <param name="angle">Угол наклона канавки, градусы.</param>
         /// <param name="depth">Глубина канавки, мм.</param>
-        private void BuildGrooves(double length, double height, double angle, double depth)
+        /// <param name="grooveWidth">Ширина канавок по нормали, мм.</param>
+        private void BuildGrooves(
+            double length,
+            double height,
+            double angle,
+            double depth,
+            double grooveWidth)
         {
             var sketch = _wrapper.BeginSketch(Obj3dType.o3d_planeXOY);
-            DrawGroove(length, height, angle, depth, 1);
-            DrawGroove(length, height, angle, depth, -1);
+            DrawGroove(length, height, angle, depth, grooveWidth, 1);
+            DrawGroove(length, height, angle, depth, grooveWidth, -1);
             _wrapper.EndSketch();
 
             _wrapper.CutThroughAll(sketch);
@@ -96,6 +131,7 @@ namespace Wrapper
         /// <param name="height">Высота основания, мм.</param>
         /// <param name="angle">Угол наклона канавки, градусы.</param>
         /// <param name="depth">Глубина канавки, мм.</param>
+        /// <param name="grooveWidth">Ширина канавки по нормали, мм.</param>
         /// <param name="side">
         /// Сторона профиля: 1 для верхней канавки, −1 для нижней.
         /// </param>
@@ -104,17 +140,20 @@ namespace Wrapper
             double height,
             double angle,
             double depth,
+            double grooveWidth,
             int side)
         {
             double radians = angle * Math.PI / 180;
-            double halfOpening = PhoneHolderParameters.GrooveWidth / Math.Sin(radians) / 2;
+            double halfOpening =
+                grooveWidth / Math.Sin(radians) / 2;
 
             double bottomY = (height / 2) - depth;
             double bottomCenterX =
                 (length / 2) - PhoneHolderParameters.FrontWallThickness - halfOpening;
 
             double topY = (height / 2) + GrooveOverlap;
-            double topCenterX = bottomCenterX - ((topY - bottomY) / Math.Tan(radians));
+            double topCenterX =
+                bottomCenterX - ((topY - bottomY) / Math.Tan(radians));
 
             double[] xs =
             {

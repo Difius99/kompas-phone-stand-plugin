@@ -20,17 +20,20 @@ namespace PhoneStandPlugin
         /// Значения и состояние проверки параметров, отображаемых на
         /// форме.
         /// </summary>
-        private readonly PhoneHolderParameters _parameters = new PhoneHolderParameters();
+        private readonly PhoneHolderParameters _parameters =
+            new PhoneHolderParameters();
 
         /// <summary>
         /// Построитель детали по параметрам, введённым на форме.
         /// </summary>
-        private readonly PhoneHolderBuilder _builder = new PhoneHolderBuilder();
+        private readonly PhoneHolderBuilder _builder =
+            new PhoneHolderBuilder();
 
         /// <summary>
         /// Поля ввода и их подписи для каждого типа параметра.
         /// </summary>
-        private readonly Dictionary<ParameterType, (TextBox Input, Label Caption)> _parameterControls;
+        private readonly Dictionary<ParameterType, (
+            TextBox Input, Label Caption)> _parameterControls;
 
         /// <summary>
         /// Создаёт форму и заполняет поля начальными значениями параметров
@@ -40,13 +43,17 @@ namespace PhoneStandPlugin
         {
             InitializeComponent();
 
-            _parameterControls = new Dictionary<ParameterType, (TextBox Input, Label Caption)>
+            _parameterControls =
+                new Dictionary<ParameterType, (
+                    TextBox Input, Label Caption)>
             {
                 { ParameterType.Length, (lengthTextBox, lengthLabel) },
                 { ParameterType.Width, (widthTextBox, widthLabel) },
                 { ParameterType.Height, (heightTextBox, heightLabel) },
                 { ParameterType.Angle, (angleTextBox, angleLabel) },
                 { ParameterType.GrooveDepth, (depthTextBox, depthLabel) },
+                { ParameterType.GrooveWidth, (grooveWidthTextBox, grooveWidthLabel) },
+                { ParameterType.FilletRadius, (radiusTextBox, radiusLabel) },
             };
 
             foreach (var pair in _parameterControls)
@@ -80,7 +87,8 @@ namespace PhoneStandPlugin
         /// </summary>
         /// <param name="sender">Элемент формы, вызвавший событие.</param>
         /// <param name="e">Данные события.</param>
-        private void ParameterTextBox_TextChanged(object sender, EventArgs e)
+        private void ParameterTextBox_TextChanged(
+            object sender, EventArgs e)
         {
             if (_parameterControls == null)
             {
@@ -88,11 +96,26 @@ namespace PhoneStandPlugin
             }
 
             var textBox = (TextBox)sender;
-            ParameterType type = _parameterControls.First(pair => pair.Value.Input == textBox).Key;
+            ParameterType type =
+                _parameterControls.First(
+                    pair => pair.Value.Input == textBox).Key;
 
-            double value = TryParse(textBox.Text, out double parsed) ? parsed : double.NaN;
+            double value =
+                TryParse(
+                    textBox.Text, out double parsed) ? parsed : double.NaN;
             _parameters.SetValue(type, value);
 
+            UpdateValidationState();
+        }
+
+        /// <summary>
+        /// Меняет доступность радиуса и пересчитывает ошибки.
+        /// </summary>
+        /// <param name="sender">Флажок скругления.</param>
+        /// <param name="e">Данные события.</param>
+        private void FilletCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            _parameters.FilletEnabled = filletCheckBox.Checked;
             UpdateValidationState();
         }
 
@@ -111,10 +134,14 @@ namespace PhoneStandPlugin
                 statusLabel.Text = "Модель построена.";
             }
             catch (Exception exception)
-                when (exception is COMException || exception is InvalidOperationException)
+                when (
+                    exception is COMException
+                        || exception is InvalidOperationException)
             {
+                statusLabel.Text = "Построение не выполнено.";
                 MessageBox.Show(
-                    $"Не удалось построить модель в КОМПАС-3D: {exception.Message}",
+                    "Не удалось построить модель в КОМПАС-3D: " +
+                        $"{exception.Message}",
                     "Ошибка",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -132,6 +159,10 @@ namespace PhoneStandPlugin
         /// </summary>
         private void UpdateValidationState()
         {
+            radiusLabel.Enabled = radiusTextBox.Enabled = radiusRangeLabel.Enabled =
+                _parameters.FilletEnabled;
+            radiusRangeLabel.Text = $"мм (1–{_parameters.MaxFilletRadius})";
+            grooveWidthRangeLabel.Text = $"мм (6–{_parameters.MaxGrooveWidth:0.##})";
             depthRangeLabel.Text = string.Format(
                 CultureInfo.CurrentCulture,
                 "мм ({0:0.##}–{1:0.##})",
@@ -147,7 +178,7 @@ namespace PhoneStandPlugin
             }
 
             List<string> errors = GetErrorMessages();
-            buildButton.Enabled = errors.Count == 0;
+            buildButton.Enabled = _parameters.IsValid;
             if (errors.Count == 0)
             {
                 statusLabel.Text = string.Empty;

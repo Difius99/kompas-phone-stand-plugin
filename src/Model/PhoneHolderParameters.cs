@@ -25,9 +25,9 @@ namespace Model
         public const double CornerRadius = 10;
 
         /// <summary>
-        /// Ширина канавки для телефона, мм.
+        /// Минимальная толщина перемычки между канавками, мм.
         /// </summary>
-        public const double GrooveWidth = 10;
+        public const double MinWeb = 2;
 
         /// <summary>
         /// Толщина передней стенки у дна канавки, мм.
@@ -46,7 +46,7 @@ namespace Model
             new Dictionary<ParameterType, string>();
 
         /// <summary>
-        /// Задаёт диапазоны и начальные значения пяти параметров
+        /// Задаёт диапазоны и начальные значения параметров
         /// держателя.
         /// </summary>
         public PhoneHolderParameters()
@@ -58,6 +58,8 @@ namespace Model
                 { ParameterType.Height, new Parameter(10, 30, 20) },
                 { ParameterType.Angle, new Parameter(30, 75, 60) },
                 { ParameterType.GrooveDepth, new Parameter(5, 15, 10) },
+                { ParameterType.GrooveWidth, new Parameter(6, 16, 10) },
+                { ParameterType.FilletRadius, new Parameter(1, 7.5, 2) },
             };
         }
 
@@ -86,6 +88,38 @@ namespace Model
                 return Math.Min(
                     GetParameter(ParameterType.GrooveDepth).MaxValue,
                     GetValue(ParameterType.Height) * MaxGrooveDepthRatio);
+            }
+        }
+
+        /// <summary>
+        /// Включает скругление обоих контуров основания.
+        /// </summary>
+        public bool FilletEnabled { get; set; }
+
+        /// <summary>
+        /// Максимальный радиус скругления в миллиметрах.
+        /// </summary>
+        public double MaxFilletRadius => GetValue(ParameterType.Height) / 4;
+
+        /// <summary>
+        /// Предел ширины по расстоянию между внутренними стенками
+        /// зеркальных канавок. Округляется вниз до сотых миллиметра.
+        /// </summary>
+        public double MaxGrooveWidth
+        {
+            get
+            {
+                double angle = GetValue(ParameterType.Angle) * Math.PI / 180;
+                double length = GetValue(ParameterType.Length);
+                double height = GetValue(ParameterType.Height);
+                double depth = Math.Min(GetValue(ParameterType.GrooveDepth), MaxGrooveDepth);
+                double offset = Math.Max(0, depth - (height / 2));
+                double limit = (((length / 2) - FrontWallThickness) * Math.Sin(angle))
+                    - (offset * Math.Cos(angle)) - (MinWeb / 2);
+
+                // Погрешность sin(30°) не должна исключать точную границу.
+                double rounded = Math.Floor((limit * 100) + 1e-9) / 100;
+                return Math.Min(GetParameter(ParameterType.GrooveWidth).MaxValue, rounded);
             }
         }
 
@@ -160,9 +194,24 @@ namespace Model
         /// </returns>
         public string GetError(ParameterType type)
         {
+            if (type == ParameterType.FilletRadius && !FilletEnabled)
+            {
+                return string.Empty;
+            }
+
             if (_errors.TryGetValue(type, out string error))
             {
                 return error;
+            }
+
+            if (type == ParameterType.GrooveWidth && GetValue(type) > MaxGrooveWidth)
+            {
+                return $"Уменьшите g до {MaxGrooveWidth:0.##} мм или увеличьте L.";
+            }
+
+            if (type == ParameterType.FilletRadius && GetValue(type) > MaxFilletRadius)
+            {
+                return $"Уменьшите R до {MaxFilletRadius} мм или увеличьте H.";
             }
 
             return type == ParameterType.GrooveDepth
