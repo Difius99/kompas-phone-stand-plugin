@@ -1,4 +1,4 @@
-﻿namespace PhoneStandPlugin
+namespace PhoneStandPlugin
 {
     using System;
     using System.Collections.Generic;
@@ -10,50 +10,68 @@
     using Model;
     using Wrapper;
 
+    /// <summary>
+    /// Принимает размеры подставки, показывает ошибки ввода и запускает
+    /// построение модели.
+    /// </summary>
     public partial class MainForm : Form
     {
-        private static readonly Color ErrorColor = Color.LightCoral;
+        /// <summary>
+        /// Значения и состояние проверки параметров, отображаемых на
+        /// форме.
+        /// </summary>
+        private readonly PhoneHolderParameters _parameters =
+            new PhoneHolderParameters();
 
-        private static readonly Dictionary<ParameterType, string> ParameterNames =
-            new Dictionary<ParameterType, string>
-            {
-                { ParameterType.Length, "Длина основания (L)" },
-                { ParameterType.Width, "Ширина основания (W)" },
-                { ParameterType.Height, "Высота держателя (H)" },
-                { ParameterType.Angle, "Угол наклона (α)" },
-                { ParameterType.GrooveDepth, "Глубина канавки (d)" },
-            };
-
-        private readonly PhoneHolderParameters _parameters = new PhoneHolderParameters();
-
+        /// <summary>
+        /// Построитель детали по параметрам, введённым на форме.
+        /// </summary>
         private readonly PhoneHolderBuilder _builder =
-            new PhoneHolderBuilder(new KompasWrapper());
+            new PhoneHolderBuilder();
 
-        private readonly Dictionary<ParameterType, TextBox> _textBoxes;
+        /// <summary>
+        /// Поля ввода и их подписи для каждого типа параметра.
+        /// </summary>
+        private readonly Dictionary<ParameterType, (
+            TextBox Input, Label Caption)> _parameterControls;
 
-        private readonly Dictionary<ParameterType, string> _inputErrors =
-            new Dictionary<ParameterType, string>();
-
+        /// <summary>
+        /// Создаёт форму и заполняет поля начальными значениями параметров
+        /// держателя.
+        /// </summary>
         public MainForm()
         {
             InitializeComponent();
 
-            _textBoxes = new Dictionary<ParameterType, TextBox>
+            _parameterControls =
+                new Dictionary<ParameterType, (
+                    TextBox Input, Label Caption)>
             {
-                { ParameterType.Length, lengthTextBox },
-                { ParameterType.Width, widthTextBox },
-                { ParameterType.Height, heightTextBox },
-                { ParameterType.Angle, angleTextBox },
-                { ParameterType.GrooveDepth, depthTextBox },
+                { ParameterType.Length, (lengthTextBox, lengthLabel) },
+                { ParameterType.Width, (widthTextBox, widthLabel) },
+                { ParameterType.Height, (heightTextBox, heightLabel) },
+                { ParameterType.Angle, (angleTextBox, angleLabel) },
+                { ParameterType.GrooveDepth, (depthTextBox, depthLabel) },
+                { ParameterType.GrooveWidth, (grooveWidthTextBox, grooveWidthLabel) },
+                { ParameterType.FilletRadius, (radiusTextBox, radiusLabel) },
             };
 
-            foreach (var pair in _textBoxes)
+            foreach (var pair in _parameterControls)
             {
-                pair.Value.Text = _parameters.GetValue(pair.Key)
+                pair.Value.Input.Text = _parameters.GetValue(pair.Key)
                     .ToString(CultureInfo.CurrentCulture);
             }
         }
 
+        /// <summary>
+        /// Разбирает число с точкой или запятой в качестве десятичного
+        /// разделителя.
+        /// </summary>
+        /// <param name="text">Текст из поля ввода.</param>
+        /// <param name="value">
+        /// Распознанное число или ноль при ошибке разбора.
+        /// </param>
+        /// <returns>Истина, если удалось прочитать число.</returns>
         private static bool TryParse(string text, out double value)
         {
             return double.TryParse(
@@ -63,48 +81,52 @@
                 out value);
         }
 
-        private void ParameterTextBox_TextChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Передаёт введённое значение в модель и обновляет сведения об
+        /// ошибках на форме.
+        /// </summary>
+        /// <param name="sender">Элемент формы, вызвавший событие.</param>
+        /// <param name="e">Данные события.</param>
+        private void ParameterTextBox_TextChanged(
+            object sender, EventArgs e)
         {
-            if (_textBoxes == null)
+            if (_parameterControls == null)
             {
                 return;
             }
 
             var textBox = (TextBox)sender;
-            ParameterType type = _textBoxes.First(pair => pair.Value == textBox).Key;
+            ParameterType type =
+                _parameterControls.First(
+                    pair => pair.Value.Input == textBox).Key;
 
-            _inputErrors.Remove(type);
-            if (TryParse(textBox.Text, out double value))
-            {
-                try
-                {
-                    _parameters.SetValue(type, value);
-                }
-                catch (ArgumentException exception)
-                {
-                    _inputErrors[type] = exception.Message;
-                }
-            }
-            else
-            {
-                _inputErrors[type] = "Введите число.";
-            }
+            double value =
+                TryParse(
+                    textBox.Text, out double parsed) ? parsed : double.NaN;
+            _parameters.SetValue(type, value);
 
             UpdateValidationState();
         }
 
+        /// <summary>
+        /// Меняет доступность радиуса и пересчитывает ошибки.
+        /// </summary>
+        /// <param name="sender">Флажок скругления.</param>
+        /// <param name="e">Данные события.</param>
+        private void FilletCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            _parameters.FilletEnabled = filletCheckBox.Checked;
+            UpdateValidationState();
+        }
+
+        /// <summary>
+        /// Запускает построение держателя и сообщает пользователю
+        /// результат.
+        /// </summary>
+        /// <param name="sender">Элемент формы, вызвавший событие.</param>
+        /// <param name="e">Данные события.</param>
         private void BuildButton_Click(object sender, EventArgs e)
         {
-            if (_inputErrors.Count > 0 || !_parameters.IsValid)
-            {
-                MessageBox.Show(
-                    "Модель не может быть построена: исправьте параметры, выделенные красным.",
-                    "Ошибка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return;
-            }
-
             try
             {
                 Cursor = Cursors.WaitCursor;
@@ -112,10 +134,14 @@
                 statusLabel.Text = "Модель построена.";
             }
             catch (Exception exception)
-                when (exception is COMException || exception is InvalidOperationException)
+                when (
+                    exception is COMException
+                        || exception is InvalidOperationException)
             {
+                statusLabel.Text = "Построение не выполнено.";
                 MessageBox.Show(
-                    $"Не удалось построить модель в КОМПАС-3D: {exception.Message}",
+                    "Не удалось построить модель в КОМПАС-3D: " +
+                        $"{exception.Message}",
                     "Ошибка",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -126,40 +152,65 @@
             }
         }
 
+        /// <summary>
+        /// Обновляет подсветку полей, подсказки, пределы глубины и
+        /// доступность кнопки
+        /// построения.
+        /// </summary>
         private void UpdateValidationState()
         {
+            radiusLabel.Enabled = radiusTextBox.Enabled = radiusRangeLabel.Enabled =
+                _parameters.FilletEnabled;
+            radiusRangeLabel.Text = $"мм (1–{_parameters.MaxFilletRadius})";
+            grooveWidthRangeLabel.Text = $"мм (6–{_parameters.MaxGrooveWidth:0.##})";
             depthRangeLabel.Text = string.Format(
                 CultureInfo.CurrentCulture,
                 "мм ({0:0.##}–{1:0.##})",
                 _parameters.MinGrooveDepth,
                 _parameters.MaxGrooveDepth);
 
-            string firstError = string.Empty;
-            foreach (var pair in _textBoxes)
+            foreach (var pair in _parameterControls)
             {
-                string error = GetError(pair.Key);
-                pair.Value.BackColor = error.Length == 0 ? SystemColors.Window : ErrorColor;
-                toolTip.SetToolTip(pair.Value, error);
+                string error = _parameters.GetError(pair.Key);
+                pair.Value.Input.BackColor = error.Length == 0
+                    ? SystemColors.Window : Color.LightCoral;
+                toolTip.SetToolTip(pair.Value.Input, error);
+            }
 
-                if (firstError.Length == 0 && error.Length > 0)
+            List<string> errors = GetErrorMessages();
+            buildButton.Enabled = _parameters.IsValid;
+            if (errors.Count == 0)
+            {
+                statusLabel.Text = string.Empty;
+            }
+            else if (errors.Count == 1)
+            {
+                statusLabel.Text = errors[0];
+            }
+            else
+            {
+                statusLabel.Text = $"Ошибок: {errors.Count}."
+                    + " Наведите курсор на красное поле.";
+            }
+        }
+
+        /// <summary>
+        /// Собирает ошибки ввода с подписями соответствующих полей формы.
+        /// </summary>
+        /// <returns>Список сообщений для полей с ошибками.</returns>
+        private List<string> GetErrorMessages()
+        {
+            var messages = new List<string>();
+            foreach (var pair in _parameterControls)
+            {
+                string error = _parameters.GetError(pair.Key);
+                if (error.Length > 0)
                 {
-                    firstError = $"{ParameterNames[pair.Key]}: {error}";
+                    messages.Add($"{pair.Value.Caption.Text}: {error}");
                 }
             }
 
-            statusLabel.Text = firstError;
-        }
-
-        private string GetError(ParameterType type)
-        {
-            if (_inputErrors.TryGetValue(type, out string error))
-            {
-                return error;
-            }
-
-            return type == ParameterType.GrooveDepth
-                ? _parameters.GrooveDepthError
-                : string.Empty;
+            return messages;
         }
     }
 }
