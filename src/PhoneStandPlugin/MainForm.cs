@@ -179,6 +179,7 @@ namespace PhoneStandPlugin
 
             List<string> errors = GetErrorMessages();
             buildButton.Enabled = _parameters.IsValid;
+            //TODO: switch-case
             if (errors.Count == 0)
             {
                 statusLabel.Text = string.Empty;

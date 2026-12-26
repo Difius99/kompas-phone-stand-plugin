@@ -34,6 +34,7 @@ namespace Wrapper
         {
             if (parameters == null || !parameters.IsValid)
             {
+                //TODO: RSDN
                 throw new ArgumentException("Проверьте параметры держателя.", nameof(parameters));
             }
 
@@ -48,6 +49,7 @@ namespace Wrapper
             BuildBase(length, width, height);
             if (parameters.FilletEnabled)
             {
+                //TODO: RSDN
                 _wrapper.FilletBase(height, parameters.GetValue(ParameterType.FilletRadius));
             }
 

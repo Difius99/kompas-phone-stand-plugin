@@ -216,6 +216,7 @@ namespace Wrapper
             definition.radius = radius;
             definition.tangent = false;
             var selected = (ksEntityCollection)definition.array();
+            //TODO: RSDN
             var edges = (ksEntityCollection)_part.EntityCollection((short)Obj3dType.o3d_edge);
             int count = edges.GetCount();
             for (int i = 0; i < count; i++)
@@ -272,6 +273,7 @@ namespace Wrapper
         {
             if (!success)
             {
+                //TODO: RSDN
                 throw new InvalidOperationException($"Не выполнено действие «{operation}».");
             }
         }
